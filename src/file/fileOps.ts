@@ -1,5 +1,5 @@
 import { Editor, hardReset, parseTldrawJsonFile, createTLSchema } from 'tldraw';
-import { currentFilePath, savedSnapshot } from './fileState';
+import { currentFilePath, documentGeneration, savedSnapshot } from './fileState';
 import { serializeEditor, comparableSnapshot, isDirty } from './serialize';
 import {
   pickSavePath,
@@ -20,11 +20,13 @@ export async function saveFile(editor: Editor | null, feedback: Feedback): Promi
 
   try {
     const body = serializeEditor(editor);
+    // Taken with the body, so changes made while saving still count as unsaved.
+    const baseline = comparableSnapshot(editor);
     const path = currentFilePath.get();
 
     if (path) {
       await writeFile(path, body);
-      savedSnapshot.set(comparableSnapshot(editor));
+      savedSnapshot.set(baseline);
       feedback.success('Saved successfully');
       return;
     }
@@ -41,12 +43,14 @@ export async function saveFileAs(editor: Editor | null, feedback: Feedback): Pro
 
   try {
     const body = serializeEditor(editor);
+    // Taken with the body, so changes made while saving still count as unsaved.
+    const baseline = comparableSnapshot(editor);
     const path = await pickSavePath();
     if (!path) return;
 
     await writeFile(path, body);
     currentFilePath.set(path);
-    savedSnapshot.set(comparableSnapshot(editor));
+    savedSnapshot.set(baseline);
     feedback.success('Saved successfully');
   } catch (error) {
     console.error('Error saving file:', error);
@@ -92,6 +96,9 @@ export function loadFile(editor: Editor, body: string, path: string): void {
   // @ts-ignore — parseResult is a Result union; trusting success path matches prior behavior
   const snapshot = parseResult.value.getStoreSnapshot();
   editor.loadSnapshot(snapshot);
+  // Otherwise undo could bring back the previous drawing under this file's path.
+  editor.clearHistory();
+  documentGeneration.set(documentGeneration.get() + 1);
   currentFilePath.set(path);
   savedSnapshot.set(comparableSnapshot(editor));
 }

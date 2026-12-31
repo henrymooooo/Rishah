@@ -1,9 +1,10 @@
 import { Store } from '@tauri-apps/plugin-store';
-import { TLUserPreferences, defaultUserPreferences } from 'tldraw';
+import { DefaultDashStyle, TLDefaultDashStyle, TLUserPreferences, defaultUserPreferences } from 'tldraw';
 
 const SETTINGS_FILE = 'rishah-settings.json';
 const USER_PREFS_KEY = 'userPreferences';
 const INSTANCE_STATE_KEY = 'instanceState';
+const PEN_STYLE_KEY = 'penStyle';
 const DEFAULT_USER_ID = 'rishah-user';
 
 export interface InstanceState {
@@ -89,5 +90,28 @@ export async function saveInstanceState(state: InstanceState): Promise<void> {
     await store.save();
   } catch (error) {
     console.error('Failed to save instance state:', error);
+  }
+}
+
+// Load the last used pen style (solid, dashed, dotted or draw)
+export async function loadPenStyle(): Promise<TLDefaultDashStyle | null> {
+  try {
+    const store = await getStore();
+    const saved = await store.get(PEN_STYLE_KEY);
+    return saved == null ? null : DefaultDashStyle.validate(saved);
+  } catch (error) {
+    console.error('Failed to load pen style:', error);
+    return null;
+  }
+}
+
+// Save the last used pen style
+export async function savePenStyle(style: TLDefaultDashStyle): Promise<void> {
+  try {
+    const store = await getStore();
+    await store.set(PEN_STYLE_KEY, style);
+    await store.save();
+  } catch (error) {
+    console.error('Failed to save pen style:', error);
   }
 }

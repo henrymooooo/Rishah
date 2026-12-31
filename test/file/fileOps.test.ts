@@ -29,6 +29,7 @@ const fakeEditor = {
     },
   }),
   loadSnapshot: vi.fn(),
+  clearHistory: vi.fn(),
   dispose: vi.fn(),
 } as unknown as import('tldraw').Editor;
 

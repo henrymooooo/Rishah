@@ -1,8 +1,23 @@
 import { ColorPicker } from 'antd'
 import React, { useEffect } from 'react'
 import { useRef } from 'react'
-import { Editor, useEditor, useValue, DefaultStylePanelContent, DefaultStylePanel, TldrawUiSlider, DefaultColorStyle, TldrawUiToolbar,
+import { Editor, useEditor, useValue, DefaultStylePanel, TldrawUiSlider, DefaultColorStyle, TldrawUiToolbar,
+    DefaultDashStyle,
+    StylePanelArrowheadPicker,
+    StylePanelArrowKindPicker,
     StylePanelButtonPicker,
+    StylePanelColorPicker,
+    StylePanelFillPicker,
+    StylePanelFontPicker,
+    StylePanelGeoShapePicker,
+    StylePanelLabelAlignPicker,
+    StylePanelOpacityPicker,
+    StylePanelSection,
+    StylePanelSizePicker,
+    StylePanelSplinePicker,
+    StylePanelTextAlignPicker,
+    useStylePanelContext,
+    useTranslation,
     TLShape
 } from 'tldraw'
 
@@ -22,6 +37,57 @@ const STYLES = {
 		{ value: 'red', icon: 'color' }
 	]
 }
+
+// tldraw's order with "solid" and "draw" swapped, so the default comes first.
+const DASH_ITEMS = [
+    { value: 'solid', icon: 'dash-solid' },
+    { value: 'dashed', icon: 'dash-dashed' },
+    { value: 'dotted', icon: 'dash-dotted' },
+    { value: 'draw', icon: 'dash-draw' },
+] as const
+
+const DashPicker = () => {
+    const { styles } = useStylePanelContext()
+    const msg = useTranslation()
+    const dash = styles.get(DefaultDashStyle)
+    if (dash === undefined) return null
+
+    return (
+        <StylePanelButtonPicker
+            title={msg('style-panel.dash')}
+            uiType="dash"
+            style={DefaultDashStyle}
+            items={DASH_ITEMS}
+            value={dash}
+        />
+    )
+}
+
+// Mirrors tldraw's DefaultStylePanelContent, with our own dash picker.
+const StylePanelContent = () => (
+    <>
+        <StylePanelSection>
+            <StylePanelColorPicker />
+            <StylePanelOpacityPicker />
+        </StylePanelSection>
+        <StylePanelSection>
+            <StylePanelFillPicker />
+            <DashPicker />
+            <StylePanelSizePicker />
+        </StylePanelSection>
+        <StylePanelSection>
+            <StylePanelFontPicker />
+            <StylePanelTextAlignPicker />
+            <StylePanelLabelAlignPicker />
+        </StylePanelSection>
+        <StylePanelSection>
+            <StylePanelGeoShapePicker />
+            <StylePanelArrowKindPicker />
+            <StylePanelArrowheadPicker />
+            <StylePanelSplinePicker />
+        </StylePanelSection>
+    </>
+)
 
 export const CustomStylePanel = () => {
     console.log("call CustomStylePanel")
@@ -156,7 +222,7 @@ export const CustomStylePanel = () => {
     return (
         <DefaultStylePanel>
       
-            <DefaultStylePanelContent />
+            <StylePanelContent />
             {isIconSelected && 
                 <div>
                     <div className="tlui-style-panel__section__common">

@@ -1,0 +1,6 @@
+@import '@fontsource-variable/inter';
+
+/* tldraw's menus inherit the page font, so it has to be set here. */
+body {
+  font-family: 'Inter Variable', 'Segoe UI', system-ui, sans-serif;
+}

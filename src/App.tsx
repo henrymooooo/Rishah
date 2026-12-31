@@ -8,7 +8,8 @@ import { message } from 'antd';
 import { getCurrentWindow  } from "@tauri-apps/api/window";
 import { uiOverrides, tldrawComponents, customAssetUrls, customTools } from './components/tldraw/tldrawConfig';
 import { handleCustomTldrawPaste } from './components/tldraw/handlePaste';
-import { useAppMenu, useCloseHandler, usePathRedirect, useSaveShortcuts, useStartupFile, useTldrawSettingsPersistence, useWindowTitle } from './hooks';
+import { registerPdfImport } from './pdf/importPdf';
+import { useAppMenu, useCloseHandler, usePathRedirect, usePenStylePersistence, useSaveShortcuts, useStartupFile, useTldrawSettingsPersistence, useWindowTitle } from './hooks';
 
 getCurrentWindow().listen("my-window-event", ({ event, payload }) => {
   console.log(event)
@@ -28,6 +29,7 @@ function App() {
   usePathRedirect();
   useStartupFile(editor);
   useTldrawSettingsPersistence(editor);
+  usePenStylePersistence(editor);
   useAppMenu({ editor, feedback });
   useSaveShortcuts({ messageApi, editorRef });
   useCloseHandler({ messageApi, editorRef });
@@ -49,6 +51,12 @@ function App() {
             editor.registerExternalContentHandler('tldraw', (content) =>{
               handleCustomTldrawPaste(editor,content);
             })
+
+            registerPdfImport(editor, {
+              ...feedback,
+              progress: (msg) => messageApi.open({ key: 'pdf-import', type: 'loading', content: msg, duration: 0 }),
+              clearProgress: () => messageApi.destroy('pdf-import'),
+            });
           }}
           tools={customTools}
           overrides={uiOverrides}
